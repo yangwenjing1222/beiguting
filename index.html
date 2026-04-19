@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D实景穿越·登临北固亭</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background: url("quanjing.png") no-repeat center center;
+            background-size: cover;
+            overflow: hidden;
+            font-family: "SimSun", "宋体", "Noto Serif SC", serif;
+            color: #d4c4a8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.6) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .fullscreen-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(80, 60, 40, 0.8);
+            border: 2px solid #8b7355;
+            color: #d4c4a8;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            z-index: 1000;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(100, 80, 50, 0.9);
+            border-color: #a08060;
+            transform: scale(1.05);
+        }
+
+        .title {
+            position: absolute;
+            top: 25px;
+            text-align: center;
+            z-index: 100;
+        }
+
+        .title h1 {
+            font-size: 48px;
+            letter-spacing: 8px;
+            color: #e8d8b8;
+            text-shadow: 
+                0 0 20px rgba(139, 115, 85, 0.5),
+                0 4px 8px rgba(0, 0, 0, 0.8);
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .title p {
+            font-size: 22px;
+            color: #b8a888;
+            letter-spacing: 4px;
+            opacity: 0.9;
+        }
+
+        .scene {
+            width: 700px;
+            height: 700px;
+            perspective: 1500px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .pavilion {
+            width: 380px;
+            height: 380px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        .face {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            background: linear-gradient(145deg, 
+                rgba(90, 65, 45, 0.9) 0%, 
+                rgba(70, 50, 35, 0.95) 100%);
+            border: 4px solid #9d8b70;
+            box-shadow: 
+                0 0 40px rgba(0, 0, 0, 0.9),
+                inset 0 0 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            cursor: pointer;
+            border-radius: 8px;
+            text-align: center;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .face:hover {
+            background: linear-gradient(145deg, 
+                rgba(110, 85, 60, 0.95) 0%, 
+                rgba(90, 65, 45, 0.98) 100%);
+            border-color: #b8a080;
+            box-shadow: 
+                0 0 60px rgba(139, 115, 85, 0.4),
+                0 0 40px rgba(0, 0, 0, 0.9),
+                inset 0 0 60px rgba(0, 0, 0, 0.3);
+            transform: scale(1.02);
+        }
+
+        .face-number {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 36px;
+            height: 36px;
+            background: rgba(60, 45, 30, 0.9);
+            border: 2px solid #8b7355;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #c8b898;
+        }
+
+        .face h3 {
+            font-size: 26px;
+            margin-bottom: 15px;
+            color: #f0e0c0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 3px;
+        }
+
+        .face .quote {
+            font-size: 18px;
+            font-style: italic;
+            color: #c8b898;
+            max-width: 320px;
+            line-height: 1.6;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 3px solid #8b7355;
+            border-radius: 4px;
+        }
+
+        .face1 { transform: rotateY(0deg) translateZ(310px); }
+        .face2 { transform: rotateY(72deg) translateZ(310px); }
+        .face3 { transform: rotateY(144deg) translateZ(310px); }
+        .face4 { transform: rotateY(216deg) translateZ(310px); }
+        .face5 { transform: rotateY(288deg) translateZ(310px); }
+
+        .face1:hover { transform: rotateY(0deg) translateZ(310px) scale(1.02); }
+        .face2:hover { transform: rotateY(72deg) translateZ(310px) scale(1.02); }
+        .face3:hover { transform: rotateY(144deg) translateZ(310px) scale(1.02); }
+        .face4:hover { transform: rotateY(216deg) translateZ(310px) scale(1.02); }
+        .face5:hover { transform: rotateY(288deg) translateZ(310px) scale(1.02); }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center right;
+            background-repeat: no-repeat;
+            z-index: 200;
+            display: none;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(10, 8, 6, 0.4) 0%,
+                rgba(10, 8, 6, 0.2) 35%,
+                rgba(10, 8, 6, 0.1) 100%
+            );
+            z-index: 0;
+        }
+
+        .modal-box {
+            background: transparent;
+            border: none;
+            width: 33%;
+            max-width: 500px;
+            min-width: 400px;
+            max-height: 95vh;
+            overflow-y: auto;
+            padding: 60px 50px;
+            color: #e8dcc8;
+            position: relative;
+            z-index: 1;
+            animation: modalAppear 0.7s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .modal-box h2 {
+            text-align: left;
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #f8f0d8;
+            letter-spacing: 10px;
+            text-shadow: 
+                0 0 20px rgba(200, 168, 96, 0.4),
+                0 4px 12px rgba(0, 0, 0, 0.8);
+            font-weight: normal;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #c8a860;
+        }
+
+        .modal-box .verse {
+            font-size: 22px;
+            padding: 20px 25px;
+            margin: 25px 0;
+            font-style: normal;
+            background: rgba(255, 250, 240, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(200, 168, 96, 0.4);
+            color: #f5eac8;
+            line-height: 1.8;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+            letter-spacing: 1px;
+            text-align: left;
+        }
+
+        .modal-box .story-section {
+            margin: 30px 0;
+            background: rgba(255, 250, 240, 0.08);
+            padding: 30px 35px;
+            border-radius: 8px;
+            border-left: 3px solid #c8a860;
+        }
+
+        .modal-box .story-title {
+            font-size: 24px;
+            color: #f8f0d8;
+            margin-bottom: 18px;
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-box .story-title::before {
+            content: "◆";
+            margin-right: 12px;
+            color: #c8a860;
+            font-size: 18px;
+        }
+
+        .modal-box .content {
+            font-size: 19px;
+            line-height: 1.9;
+            text-align: justify;
+            color: #e0d4bc;
+            text-indent: 2em;
+            letter-spacing: 1px;
+        }
+
+        .modal-box .content .highlight {
+            font-weight: bold;
+            color: #f5eac8;
+        }
+
+        .modal-box .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(200, 168, 96, 0.6) 50%, 
+                transparent 100%);
+            margin: 30px 0;
+        }
+
+        .modal-box .analysis {
+            background: rgba(255, 250, 240, 0.08);
+            padding: 30px 35px;
+            border-radius: 8px;
+            border-left: 3px solid #c8a860;
+            margin-bottom: 20px;
+        }
+
+        .modal-box .analysis-title {
+            font-size: 24px;
+            color: #f8f0d8;
+            margin-bottom: 16px;
+            letter-spacing: 3px;
+            font-weight: bold;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-box .story-image {
+            display: none;
+        }
+
+        .close {
+            position: fixed;
+            top: 25px;
+            right: 35px;
+            font-size: 48px;
+            cursor: pointer;
+            color: #a09080;
+            transition: all 0.3s ease;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 210;
+            background: rgba(30, 25, 20, 0.8);
+            border: 2px solid rgba(139, 115, 85, 0.5);
+        }
+
+        .close:hover {
+            color: #f8f0d8;
+            background: rgba(60, 50, 38, 0.9);
+            border-color: #c8a860;
+            transform: scale(1.1);
+        }
+
+        .tip {
+            position: absolute;
+            bottom: 30px;
+            background: rgba(40, 32, 24, 0.9);
+            padding: 16px 35px;
+            border-radius: 30px;
+            font-size: 19px;
+            border: 2px solid #6a5a45;
+            z-index: 100;
+            letter-spacing: 1px;
+            animation: tipPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes tipPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 115, 85, 0.3); }
+            50% { box-shadow: 0 0 35px rgba(139, 115, 85, 0.5); }
+        }
+
+        .rotation-indicator {
+            position: absolute;
+            bottom: 100px;
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .indicator-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(139, 115, 85, 0.4);
+            border: 2px solid #8b7355;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .indicator-dot.active {
+            background: #c8a860;
+            box-shadow: 0 0 15px rgba(200, 168, 96, 0.6);
+            transform: scale(1.2);
+        }
+
+        .indicator-dot:hover {
+            background: rgba(200, 168, 96, 0.6);
+        }
+
+        @media (max-width: 900px) {
+            .scene {
+                width: 500px;
+                height: 500px;
+                perspective: 1200px;
+            }
+            
+            .pavilion {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .face {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .face1, .face2, .face3, .face4, .face5 {
+                transform: translateZ(230px);
+            }
+            
+            .face1 { transform: rotateY(0deg) translateZ(230px); }
+            .face2 { transform: rotateY(72deg) translateZ(230px); }
+            .face3 { transform: rotateY(144deg) translateZ(230px); }
+            .face4 { transform: rotateY(216deg) translateZ(230px); }
+            .face5 { transform: rotateY(288deg) translateZ(230px); }
+            
+            .title h1 {
+                font-size: 36px;
+                letter-spacing: 4px;
+            }
+            
+            .title p {
+                font-size: 18px;
+            }
+            
+            .modal-box {
+                width: 50%;
+                min-width: 350px;
+                padding: 40px 35px;
+            }
+            
+            .modal-box h2 {
+                font-size: 36px;
+                letter-spacing: 8px;
+                padding-bottom: 15px;
+            }
+            
+            .modal-box .verse {
+                font-size: 18px;
+                padding: 18px 20px;
+                margin: 20px 0;
+            }
+            
+            .modal-box .story-section {
+                padding: 25px 30px;
+                margin: 25px 0;
+            }
+            
+            .modal-box .story-title {
+                font-size: 22px;
+                margin-bottom: 16px;
+            }
+            
+            .modal-box .content {
+                font-size: 17px;
+                line-height: 1.8;
+            }
+            
+            .modal-box .analysis {
+                padding: 25px 30px;
+                margin-top: 25px;
+            }
+            
+            .modal-box .analysis-title {
+                font-size: 22px;
+                margin-bottom: 14px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .scene {
+                width: 350px;
+                height: 350px;
+                perspective: 1000px;
+            }
+            
+            .pavilion {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .face {
+                width: 200px;
+                height: 200px;
+                padding: 15px;
+            }
+            
+            .face1, .face2, .face3, .face4, .face5 {
+                transform: translateZ(165px);
+            }
+            
+            .face1 { transform: rotateY(0deg) translateZ(165px); }
+            .face2 { transform: rotateY(72deg) translateZ(165px); }
+            .face3 { transform: rotateY(144deg) translateZ(165px); }
+            .face4 { transform: rotateY(216deg) translateZ(165px); }
+            .face5 { transform: rotateY(288deg) translateZ(165px); }
+            
+            .face-number {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+            
+            .face h3 {
+                font-size: 18px;
+                margin-bottom: 8px;
+            }
+            
+            .face .quote {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+            
+            .title h1 {
+                font-size: 26px;
+                letter-spacing: 2px;
+            }
+            
+            .title p {
+                font-size: 14px;
+            }
+            
+            .tip {
+                font-size: 15px;
+                padding: 12px 25px;
+            }
+            
+            .modal-box {
+                width: 90%;
+                min-width: 280px;
+                padding: 30px 25px;
+            }
+            
+            .modal-box h2 {
+                font-size: 28px;
+                letter-spacing: 4px;
+                padding-bottom: 15px;
+            }
+            
+            .modal-box .verse {
+                font-size: 16px;
+                padding: 15px 18px;
+                margin: 20px 0;
+            }
+            
+            .modal-box .story-section {
+                padding: 20px 22px;
+                margin: 25px 0;
+            }
+            
+            .modal-box .story-title {
+                font-size: 20px;
+                margin-bottom: 14px;
+            }
+            
+            .modal-box .content {
+                font-size: 16px;
+                line-height: 1.75;
+            }
+            
+            .modal-box .analysis {
+                padding: 20px 22px;
+                margin-top: 20px;
+            }
+            
+            .modal-box .analysis-title {
+                font-size: 20px;
+                margin-bottom: 12px;
+            }
+            
+            .fullscreen-btn {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+            
+            .close {
+                top: 15px;
+                right: 20px;
+                font-size: 36px;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button class="fullscreen-btn" onclick="toggleFullscreen()">全屏投影</button>
+
+    <div class="title">
+        <h1>3D实景穿越・登临北固亭</h1>
+        <p>《永遇乐・京口北固亭怀古》AI互动公开课</p>
+    </div>
+
+    <div class="scene">
+        <div class="pavilion" id="pavilion">
+            <div class="face face1" data-step="0">
+                <div class="face-number">壹</div>
+                <h3>千古江山・孙权</h3>
+                <div class="quote">千古江山，英雄无觅孙仲谋处。<br>舞榭歌台，风流总被雨打风吹去。</div>
+            </div>
+            <div class="face face2" data-step="1">
+                <div class="face-number">贰</div>
+                <h3>金戈铁马・刘裕</h3>
+                <div class="quote">斜阳草树，寻常巷陌，<br>人道寄奴曾住。<br>想当年，金戈铁马，气吞万里如虎。</div>
+            </div>
+            <div class="face face3" data-step="2">
+                <div class="face-number">叁</div>
+                <h3>元嘉草草・刘义隆</h3>
+                <div class="quote">元嘉草草，封狼居胥，<br>赢得仓皇北顾。</div>
+            </div>
+            <div class="face face4" data-step="3">
+                <div class="face-number">肆</div>
+                <h3>佛狸祠下・拓跋焘</h3>
+                <div class="quote">可堪回首，佛狸祠下，<br>一片神鸦社鼓。</div>
+            </div>
+            <div class="face face5" data-step="4">
+                <div class="face-number">伍</div>
+                <h3>廉颇老矣・辛弃疾自比</h3>
+                <div class="quote">凭谁问：廉颇老矣，<br>尚能饭否？</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rotation-indicator">
+        <div class="indicator-dot active" data-step="0"></div>
+        <div class="indicator-dot" data-step="1"></div>
+        <div class="indicator-dot" data-step="2"></div>
+        <div class="indicator-dot" data-step="3"></div>
+        <div class="indicator-dot" data-step="4"></div>
+    </div>
+
+    <div class="tip">💡 点击亭子任意一面，自动旋转并展示典故</div>
+
+    <div class="modal" id="modal">
+        <div class="modal-box">
+            <div class="close" onclick="closeModal()">&times;</div>
+            <h2 id="mTitle"></h2>
+            <div id="mImage" class="story-image"></div>
+            <div class="verse" id="mVerse"></div>
+            <div class="story-section">
+                <div class="story-title">历史背景</div>
+                <div class="content" id="mStory"></div>
+            </div>
+            <div class="section-divider"></div>
+            <div class="analysis">
+                <div class="analysis-title">词句解析</div>
+                <div class="content" id="mAnalysis"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const pavilion = document.getElementById('pavilion');
+        const modal = document.getElementById('modal');
+        const faces = document.querySelectorAll('.face');
+        const dots = document.querySelectorAll('.indicator-dot');
+        let currentRotation = 0;
+        let isAnimating = false;
+
+        const stories = [
+            {
+                title: "千古江山・孙权",
+                verse: "千古江山，英雄无觅孙仲谋处。舞榭歌台，风流总被雨打风吹去。",
+                story: "孙权（182-252），字仲谋，三国时期东吴开国皇帝，年仅十八岁便继承兄长孙策之位，以京口为根基，精兵简政，广纳贤才。曹操曾率百万大军南下，却被孙权与刘备联军大败于赤壁，成就了以少胜多的经典战例，开创了江东霸业。辛弃疾登临北固亭，远眺长江，思绪万千：<span class='highlight'>千古江山依旧壮美，却再也找不到孙权那样的英雄。曾经的舞榭歌台、繁华盛景，都已被历史的风雨无情吹散。</span>",
+                analysis: "开篇即大气磅礴，'千古江山'四字笼罩全词，'英雄无觅孙仲谋处'感叹英雄难再。'舞榭歌台'与'风流总被雨打风吹去'形成鲜明对比：<span class='highlight'>昔日繁华终归尘土，历史无情，唯有青山依旧。此句奠定了全词怀古伤今、悲壮苍凉的基调。</span>",
+                image: "SUNQUAN.png"
+            },
+            {
+                title: "金戈铁马・刘裕",
+                verse: "斜阳草树，寻常巷陌，人道寄奴曾住。想当年，金戈铁马，气吞万里如虎。",
+                story: "刘裕（363-422），小名寄奴，出身贫寒微贱，少年时以砍柴、种地、打渔为生。然而正是这个'寻常巷陌'走出的普通人，在东晋末年从京口起兵，励精图治，北伐中原。他先后消灭南燕、后秦，收复洛阳、长安等失地，<span class='highlight'>金戈铁马，气吞万里如虎，建立了中国历史上罕见的以弱胜强的辉煌战绩。</span>辛弃疾对刘裕推崇备至，以他为楷模，渴望也能像他一样挥师北伐、收复中原。",
+                analysis: "'斜阳草树，寻常巷陌'看似平淡，实则暗藏玄机——伟人亦出自平凡之地。'金戈铁马，气吞万里如虎'，气势如虹，将刘裕北伐的赫赫声威展现得淋漓尽致。<span class='highlight'>辛弃疾借古讽今，暗示南宋若能像刘裕一样果断有为，收复中原并非不可能。</span>",
+                image: "LIUYU.png"
+            },
+            {
+                title: "元嘉草草・刘义隆",
+                verse: "元嘉草草，封狼居胥，赢得仓皇北顾。",
+                story: "元嘉是宋文帝刘义隆的年号（424-453）。刘义隆好大喜功，盲目自信，公元450年不听群臣劝阻，草率发动北伐，企图像西汉霍去病那样'封狼居胥'（在狼居胥山祭天，庆祝大捷）。<span class='highlight'>然而由于准备不足、战略失误，这次北伐最终惨遭失败，北魏大军长驱直入，直抵长江北岸，刘义隆狼狈逃窜，'仓皇北顾'回首来路，满目疮痍。</span>这段历史教训极为深刻。",
+                analysis: "'草草'二字尽含讽刺，批评宋文帝草率用兵。'封狼居胥'是古代将领的最高荣耀，但前提是有霍去病那样的天才统帅和充分准备。<span class='highlight'>'赢得仓皇北顾'形成辛辣反讽——非但没有建立功业，反而落得狼狈逃窜。辛弃疾以此警示南宋朝廷：北伐绝非儿戏，必须周密筹备。</span>",
+                image: "yuanjia.png"
+            },
+            {
+                title: "佛狸祠下・拓跋焘",
+                verse: "可堪回首，佛狸祠下，一片神鸦社鼓。",
+                story: "佛狸是北魏太武帝拓跋焘的小名。公元450年，在击败刘义隆北伐后，拓跋焘率军南进至长江北岸，在瓜步山建立行宫，后逐渐演变为佛狸祠。<span class='highlight'>然而到了辛弃疾所在时代，长江以北已沦陷百年，当地百姓竟然在佛狸祠前杀鸡宰羊、敲锣打鼓地祭祀这位曾经的侵略者，完全忘却了这是异族侵略者的祠庙。</span>辛弃疾见此情景，痛彻心扉。",
+                analysis: "'可堪回首'四字沉痛至极，是词人的不忍回顾。'佛狸祠下，一片神鸦社鼓'形成强烈反差：<span class='highlight'>曾经的金戈铁马、殊死抵抗，如今却换来百姓的麻木祭祀。'神鸦社鼓'本是大宋文化的象征，如今却在敌国祠庙前响起，辛弃疾目睹此景，怎不悲愤？这里暗含对南宋当局的严厉批判——正是他们的无能，才让百姓忘却了国耻。</span>",
+                image: "baxi.png"
+            },
+            {
+                title: "廉颇老矣・辛弃疾自比",
+                verse: "凭谁问：廉颇老矣，尚能饭否？",
+                story: "廉颇是战国时期赵国名将，晚年被奸臣郭开陷害，客居他国。当秦国攻赵时，赵王想重新启用廉颇，派人前往探望。廉颇'一饭斗米，肉十斤'，披甲上马，以示自己老当益壮、尚能征战。然而使者却被郭开收买，回去后谎报廉颇'老尚善饭，然与臣坐，顷之三遗矢矣'（一会儿就上了三次厕所），赵王遂不用廉颇。<span class='highlight'>辛弃疾以廉颇自比，悲壮之情溢于言表。</span>",
+                analysis: "结尾借用廉颇典故，抒发壮志难酬的悲愤。'凭谁问'三字道尽凄凉——想要为国效力，却无人问津。'尚能饭否'既是生理上的疑问，更是政治上的隐忧。<span class='highlight'>辛弃疾年过六旬，满腹才华，一心报国，却屡遭打压、壮志难酬。词至此，悲壮苍凉之情达到顶峰。全词借古讽今，借古抒怀，将个人命运与国家命运紧密相连，成为千古绝唱。</span>",
+                image: "lianpo.png"
+            }
+        ];
+
+        faces.forEach(face => {
+            face.addEventListener('click', () => {
+                if (isAnimating) return;
+                
+                const step = parseInt(face.dataset.step);
+                const targetAngle = step * -72;
+                
+                let angleDiff = targetAngle - currentRotation;
+                
+                if (angleDiff > 180) angleDiff -= 360;
+                if (angleDiff < -180) angleDiff += 360;
+                
+                const finalRotation = currentRotation + angleDiff;
+                
+                isAnimating = true;
+                pavilion.style.transform = `rotateY(${finalRotation}deg)`;
+                currentRotation = finalRotation;
+                
+                updateIndicators(step);
+                
+                setTimeout(() => {
+                    showModal(step);
+                    isAnimating = false;
+                }, 900);
+            });
+        });
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                if (isAnimating) return;
+                
+                const step = parseInt(dot.dataset.step);
+                const targetAngle = step * -72;
+                
+                let angleDiff = targetAngle - currentRotation;
+                
+                if (angleDiff > 180) angleDiff -= 360;
+                if (angleDiff < -180) angleDiff += 360;
+                
+                const finalRotation = currentRotation + angleDiff;
+                
+                isAnimating = true;
+                pavilion.style.transform = `rotateY(${finalRotation}deg)`;
+                currentRotation = finalRotation;
+                
+                updateIndicators(step);
+                
+                setTimeout(() => {
+                    showModal(step);
+                    isAnimating = false;
+                }, 900);
+            });
+        });
+
+        function updateIndicators(activeStep) {
+            dots.forEach((dot, index) => {
+                if (index === activeStep) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function showModal(step) {
+            if (stories[step].image) {
+                modal.style.backgroundImage = 'url("' + stories[step].image + '")';
+            } else {
+                modal.style.backgroundImage = 'none';
+            }
+            
+            document.getElementById('mTitle').innerText = stories[step].title;
+            
+            const mImage = document.getElementById('mImage');
+            if (stories[step].image) {
+                mImage.innerHTML = '<img src="' + stories[step].image + '" alt="' + stories[step].title + '">';
+                mImage.style.display = 'none';
+            } else {
+                mImage.innerHTML = '';
+                mImage.style.display = 'none';
+            }
+            
+            document.getElementById('mVerse').innerText = stories[step].verse;
+            document.getElementById('mStory').innerHTML = stories[step].story;
+            document.getElementById('mAnalysis').innerHTML = stories[step].analysis;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log('全屏模式不可用');
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold && !isAnimating) {
+                let targetStep;
+                
+                if (diff > 0) {
+                    targetStep = (Math.round(Math.abs(currentRotation) / 72) + 1) % 5;
+                } else {
+                    targetStep = (Math.round(Math.abs(currentRotation) / 72) + 4) % 5;
+                }
+                
+                const targetAngle = targetStep * -72;
+                let angleDiff = targetAngle - currentRotation;
+                
+                if (angleDiff > 180) angleDiff -= 360;
+                if (angleDiff < -180) angleDiff += 360;
+                
+                const finalRotation = currentRotation + angleDiff;
+                
+                isAnimating = true;
+                pavilion.style.transform = `rotateY(${finalRotation}deg)`;
+                currentRotation = finalRotation;
+                
+                updateIndicators(targetStep);
+                
+                setTimeout(() => {
+                    showModal(targetStep);
+                    isAnimating = false;
+                }, 900);
+            }
+        }
+    </script>
+</body>
+</html>
